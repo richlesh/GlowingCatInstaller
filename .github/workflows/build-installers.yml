@@ -122,11 +122,11 @@ jobs:
           path: out/*
 
   # ---------------------------------------------------------------------------
-  # macOS: .dmg for x64 and arm64. macos-14 is arm64; we cross-build x86_64.
+  # macOS: .dmg for x64 and arm64. macos-15 is arm64; we cross-build x86_64.
   # ---------------------------------------------------------------------------
   macos:
     name: macOS (${{ matrix.arch }})
-    runs-on: macos-14
+    runs-on: macos-15
     # Expose the macOS signing secret as env so the step `if:` conditions can
     # detect whether signing is configured. When it is unset, the import /
     # notarize steps are skipped and an unsigned .dmg is produced.
