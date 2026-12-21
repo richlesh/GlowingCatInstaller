@@ -87,6 +87,15 @@ pub fn catalog() -> Vec<Project> {
             win_display: None,
         },
         Project {
+            name: "CompareCaracal",
+            repo: "CompareCaracal",
+            description: "Folder and file compare, merge and sync.",
+            icon: "CompareCaracal.png",
+            pkg_name: Some("comparecaracal-gui"), // deb: comparecaracal-gui_1.0.0-1_amd64.deb
+            macos_app: None,
+            win_display: None,
+        },
+        Project {
             name: "ArchiveSphynx",
             repo: "ArchiveSphynx",
             description: "Archive management utility.",
@@ -215,7 +224,7 @@ mod tests {
     #[test]
     fn catalog_is_populated() {
         let c = catalog();
-        assert_eq!(c.len(), 15);
+        assert_eq!(c.len(), 16);
         // No empty fields.
         for p in &c {
             assert!(!p.name.is_empty());
@@ -246,6 +255,10 @@ mod tests {
         // Known overrides.
         assert_eq!(by_repo("SpaceServal").deb_rpm_package(), "spaceserval-gui");
         assert_eq!(by_repo("TagTiger").deb_rpm_package(), "tagtiger-gui");
+        assert_eq!(
+            by_repo("CompareCaracal").deb_rpm_package(),
+            "comparecaracal-gui"
+        );
 
         let cpu = by_repo("CPUSim64V2");
         assert_eq!(cpu.deb_rpm_package(), "cpusim64");

@@ -10,6 +10,7 @@ Expected filenames (these are already present):
 
 - Zubrenn.png
 - SpaceServal.png
+- CompareCaracal.png
 - ArchiveSphynx.png
 - TagTiger.png
 - NeuroPanther-Chat.png
