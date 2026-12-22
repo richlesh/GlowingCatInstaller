@@ -59,7 +59,12 @@ fn pairs(assets: &[install::CachedAsset]) -> Vec<(String, String)> {
 /// `None` covers every "nothing to do / can't tell" case: up to date, no
 /// release, no matching asset, network error, or rate limited — the caller
 /// simply doesn't surface an update in those cases.
-pub fn check(state: &mut InstallState, pkg: PackageType, arch: Arch, force: bool) -> Option<SelfUpdate> {
+pub fn check(
+    state: &mut InstallState,
+    pkg: PackageType,
+    arch: Arch,
+    force: bool,
+) -> Option<SelfUpdate> {
     // Release info: fresh cache, else fetch once and persist (mirrors the
     // project-check path in main.rs so both share the hourly budget).
     let (tag, assets): (Option<String>, Vec<(String, String)>) = {
@@ -81,7 +86,12 @@ pub fn check(state: &mut InstallState, pkg: PackageType, arch: Arch, force: bool
                             url: a.download_url.clone(),
                         })
                         .collect();
-                    state.put_cache(SELF_REPO, Some(rel.tag_name.clone()), cached_assets.clone(), false);
+                    state.put_cache(
+                        SELF_REPO,
+                        Some(rel.tag_name.clone()),
+                        cached_assets.clone(),
+                        false,
+                    );
                     let _ = install::save_state(state);
                     (Some(rel.tag_name.clone()), pairs(&cached_assets))
                 }
@@ -116,7 +126,11 @@ pub fn check(state: &mut InstallState, pkg: PackageType, arch: Arch, force: bool
 ///
 /// `scope` controls All Users vs. This User where the OS distinguishes them
 /// (macOS, Windows .msi); it is ignored on Linux (apt/dnf are system-wide).
-pub fn apply(update: &SelfUpdate, pkg: PackageType, scope: InstallScope) -> Result<install::InstallOutcome, install::InstallError> {
+pub fn apply(
+    update: &SelfUpdate,
+    pkg: PackageType,
+    scope: InstallScope,
+) -> Result<install::InstallOutcome, install::InstallError> {
     let path = install::download_asset(&update.asset_url, &update.asset_name)?;
     install::install_file(&path, pkg, scope, SELF_APP_NAME, SELF_PKG_NAME)
 }

@@ -5,7 +5,8 @@
 //! always synthesises its own app-named menu and gives no way to route its
 //! About item back to our callback (menu "roles" are not implemented yet). So
 //! on macOS we bypass the Slint `MenuBar` entirely and build the menu ourselves
-//! with muda, which lets us put *About Glowing Cat Installer* in the real
+//! with muda (the app menu comes from GlowingCatRustKit), which lets us put
+//! *About Glowing Cat Installer* in the real
 //! Application menu (the bold, app-named one) exactly where macOS users expect
 //! it — rather than creating a second, duplicate menu.
 //!
@@ -16,13 +17,11 @@
 //! is created with the default menu bar disabled), Slint never installs its own
 //! muda event handler, leaving `MenuEvent::receiver()` free for us to poll.
 
-use muda::{Menu, MenuEvent, MenuId, MenuItem, PredefinedMenuItem, Submenu};
+use glowingcat_rust_kit::menu_macos::{self, Quit, StandardItem};
+use muda::{Menu, MenuEvent, MenuId, PredefinedMenuItem, Submenu};
 use slint::ComponentHandle;
 
 use crate::MainWindow;
-
-/// Stable id for our custom About item so we can route activation back to the UI.
-const ID_ABOUT: &str = "app.about";
 
 /// Build the native macOS menu, install it as the application menu, and start
 /// polling for menu events (routing About to the window's `open-about`).
@@ -33,25 +32,14 @@ pub fn install(window: &MainWindow) -> Menu {
     let menu = Menu::new();
 
     // ---- Application menu (the bold, app-named menu) --------------------
-    // Order follows the macOS HIG: About, then the standard Services/Hide/Quit
-    // block built from predefined items. Our About replaces the predefined one
-    // so it opens our themed dialog.
-    let app_menu = Submenu::new("Glowing Cat Installer", true);
-    let about_item = MenuItem::with_id(ID_ABOUT, "About Glowing Cat Installer", true, None);
-    menu.append(&app_menu).unwrap();
-    app_menu
-        .append_items(&[
-            &about_item,
-            &PredefinedMenuItem::separator(),
-            &PredefinedMenuItem::services(None),
-            &PredefinedMenuItem::separator(),
-            &PredefinedMenuItem::hide(None),
-            &PredefinedMenuItem::hide_others(None),
-            &PredefinedMenuItem::show_all(None),
-            &PredefinedMenuItem::separator(),
-            &PredefinedMenuItem::quit(None),
-        ])
-        .unwrap();
+    // The kit's app menu (About, Services, Hide, Quit), without Settings: the
+    // installer has none. Its About opens our themed dialog.
+    menu.append(&menu_macos::app_menu(
+        "Glowing Cat Installer",
+        Quit::System,
+        false,
+    ))
+    .unwrap();
 
     // ---- File -----------------------------------------------------------
     // No document model; a Close Window keeps the menu non-empty and behaves
@@ -108,7 +96,7 @@ fn install_event_handler(window: &MainWindow) {
 /// Route a menu id to the corresponding window callback. Unknown ids (e.g. the
 /// predefined Quit/Edit items, which macOS handles itself) are ignored.
 fn dispatch(window: &MainWindow, id: &MenuId) {
-    if id.as_ref() == ID_ABOUT {
+    if menu_macos::standard_item(id.as_ref()) == Some(StandardItem::About) {
         window.invoke_open_about();
     }
 }

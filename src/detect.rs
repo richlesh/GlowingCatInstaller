@@ -127,10 +127,16 @@ fn detect_rpm(pkg: &str) -> Option<String> {
 /// If `recorded_path` points at a bundle that lives inside the selected scope's
 /// directory and exists, it is used directly — covering apps whose real bundle
 /// name differs from the catalog's expected name.
-fn detect_macos(app_name: &str, scope: InstallScope, recorded_path: Option<&str>) -> Option<String> {
+fn detect_macos(
+    app_name: &str,
+    scope: InstallScope,
+    recorded_path: Option<&str>,
+) -> Option<String> {
     let dir: std::path::PathBuf = match scope {
         InstallScope::AllUsers => std::path::PathBuf::from("/Applications"),
-        InstallScope::ThisUser => directories::BaseDirs::new()?.home_dir().join("Applications"),
+        InstallScope::ThisUser => directories::BaseDirs::new()?
+            .home_dir()
+            .join("Applications"),
     };
 
     // Candidate bundle paths, most specific first: the exact recorded path (only
@@ -216,7 +222,11 @@ fn detect_windows(display_substr: &str) -> Option<String> {
             continue;
         }
         let listing = String::from_utf8_lossy(&list.stdout);
-        for subkey in listing.lines().map(|l| l.trim()).filter(|l| l.starts_with(root)) {
+        for subkey in listing
+            .lines()
+            .map(|l| l.trim())
+            .filter(|l| l.starts_with(root))
+        {
             // Read DisplayName for this subkey.
             let dn = reg_value(subkey, "DisplayName");
             if let Some(name) = dn {
@@ -279,12 +289,19 @@ pub fn run_windows_uninstall(display_substr: &str) -> Result<bool, crate::instal
     ];
 
     for root in ROOTS {
-        let list = match crate::platform::command("reg").args(["query", root]).output() {
+        let list = match crate::platform::command("reg")
+            .args(["query", root])
+            .output()
+        {
             Ok(o) if o.status.success() => o,
             _ => continue,
         };
         let listing = String::from_utf8_lossy(&list.stdout);
-        for subkey in listing.lines().map(|l| l.trim()).filter(|l| l.starts_with(root)) {
+        for subkey in listing
+            .lines()
+            .map(|l| l.trim())
+            .filter(|l| l.starts_with(root))
+        {
             let Some(name) = reg_value(subkey, "DisplayName") else {
                 continue;
             };

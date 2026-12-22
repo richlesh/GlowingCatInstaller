@@ -16,6 +16,10 @@ on:
         description: "Version to build and release (e.g. 1.2.0). Empty = use the Cargo.toml version. A tag/release is created automatically if it doesn't already exist."
         type: string
         default: ""
+      dry-run:
+        description: "Dry run: build and package only (no tag or release)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -168,6 +172,22 @@ jobs:
       - name: Build (release)
         run: cargo build --release --target ${{ matrix.target }}
 
+      # The .app/.dmg script comes from GlowingCatRustKit, at the kit commit
+      # this build uses (from Cargo.lock).
+      - name: Find the kit commit in Cargo.lock
+        id: kit
+        run: |
+          SHA="$(grep -m1 -o 'git+https://github.com/richlesh/GlowingCatRustKit[^"]*#[0-9a-f]\{40\}' Cargo.lock | sed 's/.*#//')"
+          test -n "$SHA"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the kit
+        uses: actions/checkout@v4
+        with:
+          repository: richlesh/GlowingCatRustKit
+          ref: ${{ steps.kit.outputs.sha }}
+          path: .glowingcat-kit
+
       # Import the Developer ID Application certificate into a temporary
       # keychain so the bundle step can codesign the .app and .dmg. Skipped
       # automatically when the signing secret isn't configured (unsigned build).
@@ -192,13 +212,13 @@ jobs:
       # Build the .app + .dmg. When the keychain holds a Developer ID identity,
       # the bundle script codesigns the app with hardened runtime + timestamp +
       # entitlements; otherwise it produces an unsigned bundle.
+      # Names, bundle ID and the .dmg name come from
+      # [package.metadata.glowingcat] in Cargo.toml.
       - name: Bundle .app and .dmg
         env:
-          GCI_SIGN_IDENTITY_NAME: ${{ secrets.APPLE_SIGNING_IDENTITY }}
-          GCI_KEYCHAIN: ${{ runner.temp }}/build.keychain
-        run: |
-          chmod +x packaging/macos-bundle.sh
-          packaging/macos-bundle.sh ${{ matrix.target }} ${{ matrix.arch }}
+          GLOWINGCAT_SIGN_IDENTITY_NAME: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          GLOWINGCAT_KEYCHAIN: ${{ runner.temp }}/build.keychain
+        run: .glowingcat-kit/packaging/macos_bundle.sh ${{ matrix.target }} dist
 
       # Sign the DMG itself, submit it for notarization, and staple the ticket
       # so the download runs on Gatekeeper without a network check. Skipped when
@@ -371,6 +391,7 @@ jobs:
   release:
     name: Publish Release
     needs: [linux, macos, windows]
+    if: ${{ !inputs.dry-run }}
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout

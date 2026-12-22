@@ -305,7 +305,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         });
     }
     ui.on_open_url(|url| {
-        open_url(&url);
+        // Only http(s) links are opened.
+        let _ = glowingcat_rust_kit::browser::open(&url);
     });
 
     // OS popup change: update target package type, re-resolve all projects.
@@ -388,22 +389,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 /// through apt/dnf and are always system-wide, so the selector is hidden.
 fn scope_applies(pkg: PackageType) -> bool {
     !matches!(pkg, PackageType::Deb | PackageType::Rpm)
-}
-
-/// Open a URL in the user's default browser via the OS, matching the
-/// download-then-open approach used elsewhere (`install::open_installer`):
-///   - macOS:   `open <url>`
-///   - Windows: `cmd /C start "" <url>`
-///   - Linux:   `xdg-open <url>`
-fn open_url(url: &str) {
-    #[cfg(target_os = "macos")]
-    let (program, args): (&str, Vec<&str>) = ("open", vec![url]);
-    #[cfg(target_os = "windows")]
-    let (program, args): (&str, Vec<&str>) = ("cmd", vec!["/C", "start", "", url]);
-    #[cfg(all(unix, not(target_os = "macos")))]
-    let (program, args): (&str, Vec<&str>) = ("xdg-open", vec![url]);
-
-    let _ = platform::command(program).args(args).spawn();
 }
 
 /// Resolve the directory that contains `resources/icons`, independent of the
@@ -593,7 +578,13 @@ fn refresh_all(
 
     // Fresh-cache projects cost no network: run them all now, in parallel.
     for &i in &from_cache {
-        spawn_check(i, catalog[i].clone(), app, ui_weak, /*allow_network=*/ false);
+        spawn_check(
+            i,
+            catalog[i].clone(),
+            app,
+            ui_weak,
+            /*allow_network=*/ false,
+        );
     }
 
     // Order the network checks oldest-checked-first (never-checked = oldest),
@@ -657,8 +648,7 @@ fn refresh_all(
                     if st.projects[i].busy {
                         st.projects[i].busy = false;
                         if st.projects[i].installed_version.is_none() {
-                            st.projects[i].status =
-                                "Rate limited — will check later".to_string();
+                            st.projects[i].status = "Rate limited — will check later".to_string();
                         }
                         pending.push(i);
                     }
@@ -769,7 +759,7 @@ fn spawn_check(
 
         let mut outcome = CheckOutcome::Done;
         let triple: Option<ReleaseTriple> = match cached {
-            Some(c) => Some(c), // cache hit — no network call
+            Some(c) => Some(c),             // cache hit — no network call
             None if !allow_network => None, // fresh-cache pass but cache vanished
             None => {
                 // Cache miss or stale: hit the network, then persist.
@@ -799,7 +789,8 @@ fn spawn_check(
                     }
                     Err(github::FetchError::NoRelease) => {
                         let mut st = app.lock().unwrap();
-                        st.install_state.put_cache(&repo_key, None, Vec::new(), true);
+                        st.install_state
+                            .put_cache(&repo_key, None, Vec::new(), true);
                         let _ = install::save_state(&st.install_state);
                         Some((None, Vec::new(), true))
                     }
@@ -957,7 +948,10 @@ fn handle_action(
 ) {
     // Decide the action from current state + Alt modifier.
     enum Action {
-        Install { asset: (String, String), version: String },
+        Install {
+            asset: (String, String),
+            version: String,
+        },
         Remove,
         None,
     }
@@ -1093,7 +1087,8 @@ fn handle_action(
                 let _ = slint::invoke_from_event_loop(move || {
                     if let Some(ui) = ui_weak.upgrade() {
                         let model = ui.get_projects();
-                        if let Some(cards) = model.as_any().downcast_ref::<VecModel<ProjectCard>>() {
+                        if let Some(cards) = model.as_any().downcast_ref::<VecModel<ProjectCard>>()
+                        {
                             if let Ok(st) = app.lock() {
                                 let ps = &st.projects[id];
                                 if let Some(existing) = cards.row_data(id) {
@@ -1122,7 +1117,10 @@ fn handle_action(
             push_card(app, catalog, ui_weak, cards, id);
 
             // Read the current install scope ("All Users" / "This User").
-            let scope = app.lock().map(|st| st.scope).unwrap_or(InstallScope::ThisUser);
+            let scope = app
+                .lock()
+                .map(|st| st.scope)
+                .unwrap_or(InstallScope::ThisUser);
 
             let app = app.clone();
             let ui_weak = ui_weak.clone();
@@ -1181,8 +1179,7 @@ fn handle_action(
                 let _ = slint::invoke_from_event_loop(move || {
                     if let Some(ui) = ui_weak.upgrade() {
                         let model = ui.get_projects();
-                        if let Some(cards) =
-                            model.as_any().downcast_ref::<VecModel<ProjectCard>>()
+                        if let Some(cards) = model.as_any().downcast_ref::<VecModel<ProjectCard>>()
                         {
                             if let Ok(st) = app.lock() {
                                 let ps = &st.projects[id];

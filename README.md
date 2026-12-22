@@ -95,7 +95,6 @@ src/
 resources/icons/                # project icons (supply your own PNGs)
 packaging/
   glowing-cat-installer.desktop # Linux desktop entry
-  macos-bundle.sh               # builds .app + .dmg
   installer.iss                 # Windows Setup .exe (Inno Setup)
 .github/workflows/
   ci.yml                        # build + clippy + test on Linux/macOS/Windows
@@ -153,7 +152,7 @@ GitHub Release on `v*` tags):
 The Linux binaries are built with `cargo-zigbuild` against a **glibc 2.35**
 floor, so they run on Debian 12 (glibc 2.36), Ubuntu 22.04 (2.35), and newer —
 not just the 24.04 build runner's glibc.
-| macOS | `.dmg` | x64, arm64 | `packaging/macos-bundle.sh` + `hdiutil` |
+| macOS | `.dmg` | x64, arm64 | GlowingCatRustKit's `packaging/macos_bundle.sh` + `hdiutil` |
 | Windows | `Setup.exe` | x64, arm64 | Inno Setup (`packaging/installer.iss`) |
 
 ### Versioning the artifacts
@@ -183,8 +182,8 @@ SmartScreen warning) when they are not — so forks and local builds still work.
 
 - **macOS** — a Developer ID Application certificate (`APPLE_CERTIFICATE_BASE64`
   / `APPLE_CERTIFICATE_PASSWORD`) is imported into a temporary keychain; the
-  `.app` is signed with hardened runtime + secure timestamp +
-  `packaging/entitlements.plist`, and the `.dmg` is signed, submitted to Apple
+  `.app` is signed with hardened runtime + secure timestamp + the kit's
+  default entitlements, and the `.dmg` is signed, submitted to Apple
   for notarization (`notarytool`, via `APPLE_API_KEY` / `APPLE_API_KEY_ID` /
   `APPLE_API_ISSUER`), and stapled.
 - **Windows** — the `Setup.exe` is signed with **Azure Trusted Signing**
@@ -193,14 +192,9 @@ SmartScreen warning) when they are not — so forks and local builds still work.
   `AZURE_SIGNING_CERTIFICATE_PROFILE_NAME`).
 - **Linux** — `.deb`/`.rpm` are not code-signed (not the platform convention here).
 
-Trigger it by pushing a tag:
-
-```sh
-git tag v0.1.0
-git push origin v0.1.0
-```
-
-or run it manually from the Actions tab (workflow_dispatch).
+Run it from the Actions tab (**Build Installers**, workflow_dispatch) with a
+version. Ticking **Dry run** builds, signs and packages everything but creates
+no tag or release, leaving the packages as workflow artifacts.
 
 ## Status / verification
 

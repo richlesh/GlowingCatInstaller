@@ -192,7 +192,10 @@ fn cmp_releases(a: &Release, b: &Release) -> std::cmp::Ordering {
 /// patch component (e.g. "1.2" -> "1.2.0").
 pub fn parse_version(raw: &str) -> Option<semver::Version> {
     let s = raw.trim();
-    let s = s.strip_prefix('v').or_else(|| s.strip_prefix('V')).unwrap_or(s);
+    let s = s
+        .strip_prefix('v')
+        .or_else(|| s.strip_prefix('V'))
+        .unwrap_or(s);
 
     // Keep only the leading numeric-dotted portion (drop any build suffix like
     // "-1" or "+meta" that isn't valid semver on its own).
@@ -264,8 +267,7 @@ pub fn score_asset_name(name: &str, pkg: PackageType, arch: Arch) -> Option<i32>
     }
 
     // "setup"/"installer" hints are nice for Windows.
-    if matches!(pkg, PackageType::Windows)
-        && (lower.contains("setup") || lower.contains("install"))
+    if matches!(pkg, PackageType::Windows) && (lower.contains("setup") || lower.contains("install"))
     {
         score += 2;
     }
@@ -353,9 +355,18 @@ mod tests {
 
     #[test]
     fn version_parsing() {
-        assert_eq!(parse_version("v1.2.0").unwrap(), semver::Version::new(1, 2, 0));
-        assert_eq!(parse_version("0.4.0").unwrap(), semver::Version::new(0, 4, 0));
-        assert_eq!(parse_version("1.11.2").unwrap(), semver::Version::new(1, 11, 2));
+        assert_eq!(
+            parse_version("v1.2.0").unwrap(),
+            semver::Version::new(1, 2, 0)
+        );
+        assert_eq!(
+            parse_version("0.4.0").unwrap(),
+            semver::Version::new(0, 4, 0)
+        );
+        assert_eq!(
+            parse_version("1.11.2").unwrap(),
+            semver::Version::new(1, 11, 2)
+        );
         assert_eq!(parse_version("1.2").unwrap(), semver::Version::new(1, 2, 0));
         assert!(parse_version("not-a-version").is_none());
     }
@@ -371,7 +382,10 @@ mod tests {
     #[test]
     fn token_boundaries() {
         assert!(contains_token("tagtiger-x64-setup.exe", "x64"));
-        assert!(contains_token("spaceserval-x86_64-unknown-linux-gnu.rpm", "x86_64"));
+        assert!(contains_token(
+            "spaceserval-x86_64-unknown-linux-gnu.rpm",
+            "x86_64"
+        ));
         assert!(!contains_token("something-x6400.exe", "x64"));
         assert!(contains_token("foo-arm64.dmg", "arm64"));
     }
@@ -410,17 +424,17 @@ mod tests {
 
     #[test]
     fn match_windows_prefers_setup_exe_over_msi() {
-        let assets = vec![
-            a("Joshua-1.8.0-x64-setup.exe"),
-            a("CPUSim64-2.8.0-x64.msi"),
-        ];
+        let assets = vec![a("Joshua-1.8.0-x64-setup.exe"), a("CPUSim64-2.8.0-x64.msi")];
         let got = best_asset(&assets, PackageType::Windows, Arch::X64).unwrap();
         assert_eq!(got.name, "Joshua-1.8.0-x64-setup.exe");
     }
 
     #[test]
     fn windows_msi_when_only_option() {
-        let assets = vec![a("LayoutLynx-1.3.0-x64.msi"), a("LayoutLynx-1.3.0-arm64.msi")];
+        let assets = vec![
+            a("LayoutLynx-1.3.0-x64.msi"),
+            a("LayoutLynx-1.3.0-arm64.msi"),
+        ];
         let got = best_asset(&assets, PackageType::Windows, Arch::X64).unwrap();
         assert_eq!(got.name, "LayoutLynx-1.3.0-x64.msi");
     }
@@ -433,9 +447,7 @@ mod tests {
 
     #[test]
     fn macos_target_triple_scheme() {
-        let assets = vec![
-            a("TagTiger-aarch64-apple-darwin.dmg"),
-        ];
+        let assets = vec![a("TagTiger-aarch64-apple-darwin.dmg")];
         let got = best_asset(&assets, PackageType::Macos, Arch::Arm64).unwrap();
         assert_eq!(got.name, "TagTiger-aarch64-apple-darwin.dmg");
         // And an x64 request should NOT pick the arm64 asset.

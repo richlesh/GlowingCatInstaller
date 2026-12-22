@@ -201,7 +201,7 @@ pub fn catalog() -> Vec<Project> {
             repo: "CPUSim64V2",
             description: "CPU Simulator, 64-bit, version 2.",
             icon: "CPUSim64.png",
-            pkg_name: Some("cpusim64"), // deb: cpusim64_2.8.0_amd64.deb
+            pkg_name: Some("cpusim64"),  // deb: cpusim64_2.8.0_amd64.deb
             macos_app: Some("CPUSim64"), // dmg: CPUSim64-...dmg
             win_display: Some("CPUSim64"),
         },
@@ -266,6 +266,9 @@ mod tests {
         assert_eq!(cpu.windows_display_name(), "CPUSim64");
 
         // NeuroPanther's installed bundle uses a space (the display name).
-        assert_eq!(by_repo("NeuroPanther-Chat").macos_app_name(), "NeuroPanther Chat");
+        assert_eq!(
+            by_repo("NeuroPanther-Chat").macos_app_name(),
+            "NeuroPanther Chat"
+        );
     }
 }

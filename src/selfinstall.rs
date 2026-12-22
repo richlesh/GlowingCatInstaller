@@ -132,7 +132,9 @@ fn source_icons_dir() -> Option<PathBuf> {
 #[cfg(target_os = "macos")]
 fn source_icns_path() -> Option<PathBuf> {
     // Running via `cargo run`: resources/icons/app_icon.icns in the cwd.
-    let cwd = std::env::current_dir().ok()?.join("resources/icons/app_icon.icns");
+    let cwd = std::env::current_dir()
+        .ok()?
+        .join("resources/icons/app_icon.icns");
     if cwd.exists() {
         return Some(cwd);
     }
@@ -174,8 +176,8 @@ fn run_with_admin(shell_cmd: &str) -> Result<(), SelfInstallError> {
 
 #[cfg(target_os = "macos")]
 pub fn install() -> Result<String, SelfInstallError> {
-    let app_dir = macos_app_dir()
-        .ok_or_else(|| SelfInstallError::NoLocation("/Applications".into()))?;
+    let app_dir =
+        macos_app_dir().ok_or_else(|| SelfInstallError::NoLocation("/Applications".into()))?;
 
     // Build the bundle in a user-writable temp staging dir first (no admin
     // needed), then move it into /Applications in one elevated step.
@@ -267,8 +269,8 @@ fn linux_desktop_path() -> Option<PathBuf> {
 
 #[cfg(target_os = "linux")]
 pub fn install() -> Result<String, SelfInstallError> {
-    let bin = linux_bin_path()
-        .ok_or_else(|| SelfInstallError::NoLocation("home directory".into()))?;
+    let bin =
+        linux_bin_path().ok_or_else(|| SelfInstallError::NoLocation("home directory".into()))?;
     copy_executable(&current_exe()?, &bin)?;
 
     // Copy icons under ~/.local/share/glowing-cat-installer/icons.
@@ -276,10 +278,7 @@ pub fn install() -> Result<String, SelfInstallError> {
         .ok_or_else(|| SelfInstallError::NoLocation("home directory".into()))?
         .home_dir()
         .to_path_buf();
-    let icons_dst = home
-        .join(".local/share")
-        .join(APP_BIN_NAME)
-        .join("icons");
+    let icons_dst = home.join(".local/share").join(APP_BIN_NAME).join("icons");
     if let Some(src_icons) = source_icons_dir() {
         let _ = copy_dir(&src_icons, &icons_dst);
     }
@@ -355,8 +354,8 @@ fn windows_start_menu_lnk() -> Option<PathBuf> {
 
 #[cfg(target_os = "windows")]
 pub fn install() -> Result<String, SelfInstallError> {
-    let dir = windows_install_dir()
-        .ok_or_else(|| SelfInstallError::NoLocation("LOCALAPPDATA".into()))?;
+    let dir =
+        windows_install_dir().ok_or_else(|| SelfInstallError::NoLocation("LOCALAPPDATA".into()))?;
     let dst_exe = dir.join(format!("{APP_BIN_NAME}.exe"));
     copy_executable(&current_exe()?, &dst_exe)?;
 
@@ -413,12 +412,16 @@ pub fn uninstall() -> Result<(), SelfInstallError> {
 // ---------------------------------------------------------------------------
 #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
 pub fn install() -> Result<String, SelfInstallError> {
-    Err(SelfInstallError::Platform("self-install unsupported on this OS".into()))
+    Err(SelfInstallError::Platform(
+        "self-install unsupported on this OS".into(),
+    ))
 }
 
 #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
 pub fn uninstall() -> Result<(), SelfInstallError> {
-    Err(SelfInstallError::Platform("self-install unsupported on this OS".into()))
+    Err(SelfInstallError::Platform(
+        "self-install unsupported on this OS".into(),
+    ))
 }
 
 /// Recursively copy a directory (best-effort; used for icons).

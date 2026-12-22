@@ -244,7 +244,9 @@ pub fn download_asset(url: &str, filename: &str) -> Result<PathBuf, InstallError
         return Err(InstallError::Http(format!("HTTP {}", resp.status())));
     }
 
-    let bytes = resp.bytes().map_err(|e| InstallError::Http(e.to_string()))?;
+    let bytes = resp
+        .bytes()
+        .map_err(|e| InstallError::Http(e.to_string()))?;
 
     let dest = download_dir().join(filename);
     let mut f = fs::File::create(&dest)?;
@@ -379,7 +381,10 @@ fn install_macos(
     if ext != "dmg" {
         // .pkg and friends: let the OS run the native installer.
         open_with_os(path)?;
-        return Ok(InstallOutcome { installed_to: String::new(), automated: false });
+        return Ok(InstallOutcome {
+            installed_to: String::new(),
+            automated: false,
+        });
     }
 
     // Mount read-only without opening a Finder window; parse the mount point.
@@ -390,7 +395,10 @@ fn install_macos(
         .map_err(|e| InstallError::Launch(format!("hdiutil: {e}")))?;
     if !out.status.success() {
         let msg = String::from_utf8_lossy(&out.stderr);
-        return Err(InstallError::Launch(format!("hdiutil attach: {}", msg.trim())));
+        return Err(InstallError::Launch(format!(
+            "hdiutil attach: {}",
+            msg.trim()
+        )));
     }
     // The last whitespace-separated token on each line is the mount path; the
     // volume mount lives under /Volumes.
@@ -432,7 +440,10 @@ fn install_macos(
                     let _ = fs::remove_dir_all(&dest);
                 }
                 // ditto preserves bundle metadata/permissions.
-                run("ditto", &[&app_src.to_string_lossy(), &dest.to_string_lossy()])?;
+                run(
+                    "ditto",
+                    &[&app_src.to_string_lossy(), &dest.to_string_lossy()],
+                )?;
             }
             InstallScope::AllUsers => {
                 // /Applications is root-owned: run the replace+copy as one
@@ -453,7 +464,10 @@ fn install_macos(
         .output();
 
     let installed_to = result?;
-    Ok(InstallOutcome { installed_to, automated: true })
+    Ok(InstallOutcome {
+        installed_to,
+        automated: true,
+    })
 }
 
 /// Find the first `*.app` directory at the top level of a mounted volume.
@@ -504,14 +518,13 @@ enum LinuxPm {
 /// graphical privilege prompt (`pkexec`). `apt-get install` / `dnf install` on
 /// a local path resolve dependencies (unlike `dpkg -i` / `rpm -i`). Falls back
 /// to download-then-open when `pkexec` isn't available.
-fn install_linux(
-    path: &Path,
-    pkg_name: &str,
-    pm: LinuxPm,
-) -> Result<InstallOutcome, InstallError> {
+fn install_linux(path: &Path, pkg_name: &str, pm: LinuxPm) -> Result<InstallOutcome, InstallError> {
     if !command_exists("pkexec") {
         open_with_os(path)?;
-        return Ok(InstallOutcome { installed_to: String::new(), automated: false });
+        return Ok(InstallOutcome {
+            installed_to: String::new(),
+            automated: false,
+        });
     }
     let p = path.to_string_lossy().to_string();
     match pm {
@@ -552,10 +565,16 @@ fn install_windows(path: &Path, scope: InstallScope) -> Result<InstallOutcome, I
                 // jpackage WiX overrides in the packaging workflow); otherwise
                 // msiexec silently falls back to the per-machine default and
                 // the app won't appear under the user's Apps & features.
-                run("msiexec", &["/i", &p, "/qb", "MSIINSTALLPERUSER=1", "ALLUSERS=2"])?
+                run(
+                    "msiexec",
+                    &["/i", &p, "/qb", "MSIINSTALLPERUSER=1", "ALLUSERS=2"],
+                )?
             }
         }
-        Ok(InstallOutcome { installed_to: String::new(), automated: true })
+        Ok(InstallOutcome {
+            installed_to: String::new(),
+            automated: true,
+        })
     } else {
         // .exe (or unknown): launch the NSIS/Inno installer directly. Going
         // through `cmd /C start` spawns a console (the "DOS box") and adds a
@@ -577,7 +596,10 @@ fn install_windows(path: &Path, scope: InstallScope) -> Result<InstallOutcome, I
             .spawn()
             .map(|_| ())
             .map_err(|e| InstallError::Launch(format!("{p}: {e}")))?;
-        Ok(InstallOutcome { installed_to: String::new(), automated: false })
+        Ok(InstallOutcome {
+            installed_to: String::new(),
+            automated: false,
+        })
     }
 }
 
@@ -654,7 +676,10 @@ pub fn remove_project(
         }
     }
 
-    let installed_to = entry.as_ref().map(|e| e.installed_to.clone()).unwrap_or_default();
+    let installed_to = entry
+        .as_ref()
+        .map(|e| e.installed_to.clone())
+        .unwrap_or_default();
     let performed = perform_uninstall(pkg, &installed_to, app_name, pkg_name)?;
 
     save_state(state)?;
@@ -699,7 +724,11 @@ fn perform_uninstall(
             Ok(false)
         }
         PackageType::Deb | PackageType::Rpm => {
-            let name = if !installed_to.is_empty() { installed_to } else { pkg_name };
+            let name = if !installed_to.is_empty() {
+                installed_to
+            } else {
+                pkg_name
+            };
             if name.is_empty() || !command_exists("pkexec") {
                 return Ok(false);
             }
@@ -736,7 +765,10 @@ mod tests {
         );
         let json = serde_json::to_string(&s).unwrap();
         let back: InstallState = serde_json::from_str(&json).unwrap();
-        assert_eq!(installed_version(&back, "SpaceServal").as_deref(), Some("1.1.0"));
+        assert_eq!(
+            installed_version(&back, "SpaceServal").as_deref(),
+            Some("1.1.0")
+        );
         assert!(installed_version(&back, "Nope").is_none());
     }
 

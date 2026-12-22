@@ -26,7 +26,6 @@ pub fn command(program: &str) -> std::process::Command {
     cmd
 }
 
-
 /// CPU architecture of the installer we want to fetch.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Arch {
@@ -192,7 +191,10 @@ impl InstallScope {
 
     /// Map a popup index back to a scope.
     pub fn from_index(i: usize) -> InstallScope {
-        InstallScope::all().get(i).copied().unwrap_or(InstallScope::ThisUser)
+        InstallScope::all()
+            .get(i)
+            .copied()
+            .unwrap_or(InstallScope::ThisUser)
     }
 
     /// Index of this scope within `all()`.
@@ -254,7 +256,10 @@ mod tests {
     #[test]
     fn arch_tokens_disjoint() {
         for t in Arch::X64.tokens() {
-            assert!(!Arch::Arm64.tokens().contains(t), "token {t} in both arches");
+            assert!(
+                !Arch::Arm64.tokens().contains(t),
+                "token {t} in both arches"
+            );
         }
     }
 }
