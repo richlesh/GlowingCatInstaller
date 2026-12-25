@@ -187,7 +187,7 @@ pub fn catalog() -> Vec<Project> {
             macos_app: Some("CPUSim64"), // dmg: CPUSim64-...dmg
             win_display: Some("CPUSim64"),
         },
-       Project {
+        Project {
             name: "CodegenIDE",
             repo: "CodegenIDE",
             description: "Code generation IDE.",
