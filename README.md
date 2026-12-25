@@ -198,7 +198,7 @@ no tag or release, leaving the packages as workflow artifacts.
 
 ## Status / verification
 
-- `cargo build --release`, `cargo test --all` (16 tests), and
+- `cargo build --release`, `cargo test --all` (30 tests), and
   `cargo clippy --all-targets -- -D warnings` all pass on macOS arm64.
 - The asset matcher was verified against the **live** GitHub releases of the
   projects, selecting the correct per-OS/per-arch asset for every distinct

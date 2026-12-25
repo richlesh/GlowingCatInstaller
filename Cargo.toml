@@ -1,6 +1,6 @@
 [package]
 name = "glowing-cat-installer"
-version = "1.2.0"
+version = "1.3.0"
 edition = "2021"
 description = "Download and install Glowing Cat Projects from github.com/richlesh"
 license = "GPL-3.0-or-later"
@@ -57,7 +57,7 @@ macos_resources = "resources/icons"
 
 # `cargo deb` (cargo-deb) uses this section to build the .deb.
 [package.metadata.deb]
-maintainer = "Richard Lesh <noreply@lesh.cloud>"
+maintainer = "Richard Lesh <rich@glowingcatsoftware.com>"
 copyright = "2026, Richard Lesh"
 license-file = ["LICENSE", "0"]
 extended-description = "A graphical installer for the Glowing Cat Projects. Browse projects published under github.com/richlesh and download/install them for your platform."

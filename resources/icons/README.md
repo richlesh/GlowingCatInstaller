@@ -24,3 +24,4 @@ Expected filenames (these are already present):
 - BengalCalc.png
 - Joshua.png
 - ASDQChart.png
+- PumaPDF.png

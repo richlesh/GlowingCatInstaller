@@ -69,11 +69,11 @@ impl Project {
 pub fn catalog() -> Vec<Project> {
     vec![
         Project {
-            name: "Zubrenn",
-            repo: "Zubrenn",
-            description: "World colonization 4x game.",
-            icon: "Zubrenn.png",
-            pkg_name: None, // zubrenn
+            name: "PumaPDF",
+            repo: "PumaPDF",
+            description: "PDF viewer, editor and redaction tool.",
+            icon: "PumaPDF.png",
+            pkg_name: None, // pumapdf
             macos_app: None,
             win_display: None,
         },
@@ -179,6 +179,33 @@ pub fn catalog() -> Vec<Project> {
             win_display: None,
         },
         Project {
+            name: "CPUSim64 V2",
+            repo: "CPUSim64V2",
+            description: "CPU Simulator, 64-bit, version 2.",
+            icon: "CPUSim64.png",
+            pkg_name: Some("cpusim64"),  // deb: cpusim64_2.8.0_amd64.deb
+            macos_app: Some("CPUSim64"), // dmg: CPUSim64-...dmg
+            win_display: Some("CPUSim64"),
+        },
+       Project {
+            name: "CodegenIDE",
+            repo: "CodegenIDE",
+            description: "Code generation IDE.",
+            icon: "CodegenIDE.png",
+            pkg_name: None, // codegenide
+            macos_app: None,
+            win_display: None,
+        },
+        Project {
+            name: "Zubrenn",
+            repo: "Zubrenn",
+            description: "World colonization 4x game.",
+            icon: "Zubrenn.png",
+            pkg_name: None, // zubrenn
+            macos_app: None,
+            win_display: None,
+        },
+        Project {
             name: "Joshua",
             repo: "Joshua",
             description: "WarGames inspired retro-games.",
@@ -196,24 +223,6 @@ pub fn catalog() -> Vec<Project> {
             macos_app: None,
             win_display: None,
         },
-        Project {
-            name: "CPUSim64 V2",
-            repo: "CPUSim64V2",
-            description: "CPU Simulator, 64-bit, version 2.",
-            icon: "CPUSim64.png",
-            pkg_name: Some("cpusim64"),  // deb: cpusim64_2.8.0_amd64.deb
-            macos_app: Some("CPUSim64"), // dmg: CPUSim64-...dmg
-            win_display: Some("CPUSim64"),
-        },
-        Project {
-            name: "CodegenIDE",
-            repo: "CodegenIDE",
-            description: "Code generation IDE.",
-            icon: "CodegenIDE.png",
-            pkg_name: None, // codegenide
-            macos_app: None,
-            win_display: None,
-        },
     ]
 }
 
@@ -224,7 +233,7 @@ mod tests {
     #[test]
     fn catalog_is_populated() {
         let c = catalog();
-        assert_eq!(c.len(), 16);
+        assert_eq!(c.len(), 17);
         // No empty fields.
         for p in &c {
             assert!(!p.name.is_empty());
