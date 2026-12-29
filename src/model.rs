@@ -189,7 +189,10 @@ pub fn catalog() -> Vec<Project> {
         },
         Project {
             name: "CodegenIDE",
-            // Releases come from the Codegen repository (the ide/ module).
+            // Releases come from the Codegen repository (the ide/ module). Its
+            // files are named Codegen-* (macOS, Windows) and codegen* (Linux),
+            // but the installed app is still CodegenIDE.app and the Linux
+            // package is still called codegenide (below).
             repo: "Codegen",
             description: "Code generation IDE.",
             icon: "CodegenIDE.png",

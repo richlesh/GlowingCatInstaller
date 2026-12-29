@@ -445,6 +445,56 @@ mod tests {
         assert!(best_asset(&assets, PackageType::Deb, Arch::X64).is_none());
     }
 
+    /// The files of CodegenIDE's releases (richlesh/Codegen): Codegen-* for macOS
+    /// and Windows, codegen* for Linux, and a Java zip that is never installed.
+    #[test]
+    fn match_codegen_release_files() {
+        let assets = vec![
+            a("Codegen-1.5.0-arm64.dmg"),
+            a("Codegen-1.5.0-x64.msi"),
+            a("Codegen-1.5.0-arm64.msi"),
+            a("codegen_1.5.0_amd64.deb"),
+            a("codegen_1.5.0_arm64.deb"),
+            a("codegen-1.5.0-1.x86_64.rpm"),
+            a("codegen-1.5.0-1.aarch64.rpm"),
+            a("codegen-1.5.0-java.zip"),
+        ];
+        let pick = |pkg, arch| best_asset(&assets, pkg, arch).map(|x| x.name.as_str());
+        assert_eq!(
+            pick(PackageType::Macos, Arch::Arm64),
+            Some("Codegen-1.5.0-arm64.dmg")
+        );
+        assert_eq!(
+            pick(PackageType::Macos, Arch::X64),
+            None,
+            "no Intel Mac build"
+        );
+        assert_eq!(
+            pick(PackageType::Windows, Arch::X64),
+            Some("Codegen-1.5.0-x64.msi")
+        );
+        assert_eq!(
+            pick(PackageType::Windows, Arch::Arm64),
+            Some("Codegen-1.5.0-arm64.msi")
+        );
+        assert_eq!(
+            pick(PackageType::Deb, Arch::X64),
+            Some("codegen_1.5.0_amd64.deb")
+        );
+        assert_eq!(
+            pick(PackageType::Deb, Arch::Arm64),
+            Some("codegen_1.5.0_arm64.deb")
+        );
+        assert_eq!(
+            pick(PackageType::Rpm, Arch::X64),
+            Some("codegen-1.5.0-1.x86_64.rpm")
+        );
+        assert_eq!(
+            pick(PackageType::Rpm, Arch::Arm64),
+            Some("codegen-1.5.0-1.aarch64.rpm")
+        );
+    }
+
     #[test]
     fn macos_target_triple_scheme() {
         let assets = vec![a("TagTiger-aarch64-apple-darwin.dmg")];
