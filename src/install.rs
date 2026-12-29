@@ -591,11 +591,27 @@ fn install_windows(path: &Path, scope: InstallScope) -> Result<InstallOutcome, I
             InstallScope::AllUsers => "/allusers",
             InstallScope::ThisUser => "/currentuser",
         };
-        crate::platform::command(&p)
-            .arg(scope_flag)
-            .spawn()
-            .map(|_| ())
-            .map_err(|e| InstallError::Launch(format!("{p}: {e}")))?;
+        match crate::platform::command(&p).arg(scope_flag).spawn() {
+            Ok(_) => {}
+            // ERROR_ELEVATION_REQUIRED: the installer's manifest asks for
+            // elevation (e.g. NSIS MultiUser with `Highest` on an admin
+            // account). CreateProcess can't show a UAC prompt, so relaunch it
+            // through ShellExecute (PowerShell `Start-Process`), which can.
+            Err(e) if e.raw_os_error() == Some(740) => {
+                let quoted = p.replace('\'', "''");
+                crate::platform::command("powershell")
+                    .args([
+                        "-NoProfile",
+                        "-NonInteractive",
+                        "-Command",
+                        &format!("Start-Process -FilePath '{quoted}' -ArgumentList '{scope_flag}'"),
+                    ])
+                    .spawn()
+                    .map(|_| ())
+                    .map_err(|e| InstallError::Launch(format!("{p}: {e}")))?;
+            }
+            Err(e) => return Err(InstallError::Launch(format!("{p}: {e}"))),
+        }
         Ok(InstallOutcome {
             installed_to: String::new(),
             automated: false,
