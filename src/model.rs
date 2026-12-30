@@ -282,14 +282,8 @@ mod tests {
             by_repo("CompareCaracal").deb_rpm_package(),
             "comparecaracal-gui"
         );
-        assert_eq!(
-            by_repo("PumaPDF").deb_rpm_package(),
-            "pumapdf-gui"
-        );
-        assert_eq!(
-            by_repo("ManxMonitor").deb_rpm_package(),
-            "manxmonitor-gui"
-        );
+        assert_eq!(by_repo("PumaPDF").deb_rpm_package(), "pumapdf-gui");
+        assert_eq!(by_repo("ManxMonitor").deb_rpm_package(), "manxmonitor-gui");
 
         let cpu = by_repo("CPUSim64V2");
         assert_eq!(cpu.deb_rpm_package(), "cpusim64");
