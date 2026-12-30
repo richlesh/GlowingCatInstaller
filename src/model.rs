@@ -69,11 +69,20 @@ impl Project {
 pub fn catalog() -> Vec<Project> {
     vec![
         Project {
+            name: "ManxMonitor",
+            repo: "ManxMonitor",
+            description: "System performance monitor.",
+            icon: "ManxMonitor.png",
+            pkg_name: Some("manxmonitor-gui"),
+            macos_app: None,
+            win_display: None,
+        },
+        Project {
             name: "PumaPDF",
             repo: "PumaPDF",
             description: "PDF viewer, editor and redaction tool.",
             icon: "PumaPDF.png",
-            pkg_name: None, // pumapdf
+            pkg_name: Some("pumapdf-gui"),
             macos_app: None,
             win_display: None,
         },
@@ -238,7 +247,7 @@ mod tests {
     #[test]
     fn catalog_is_populated() {
         let c = catalog();
-        assert_eq!(c.len(), 17);
+        assert_eq!(c.len(), 18);
         // No empty fields.
         for p in &c {
             assert!(!p.name.is_empty());
@@ -272,6 +281,14 @@ mod tests {
         assert_eq!(
             by_repo("CompareCaracal").deb_rpm_package(),
             "comparecaracal-gui"
+        );
+        assert_eq!(
+            by_repo("PumaPDF").deb_rpm_package(),
+            "pumapdf-gui"
+        );
+        assert_eq!(
+            by_repo("ManxMonitor").deb_rpm_package(),
+            "manxmonitor-gui"
         );
 
         let cpu = by_repo("CPUSim64V2");
