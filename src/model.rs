@@ -69,6 +69,15 @@ impl Project {
 pub fn catalog() -> Vec<Project> {
     vec![
         Project {
+            name: "OcelotEdit",
+            repo: "OcelotEdit",
+            description: "File viewer and editor with hex editing and previews.",
+            icon: "OcelotEdit.png",
+            pkg_name: None, // ocelotedit
+            macos_app: None,
+            win_display: None,
+        },
+        Project {
             name: "ManxMonitor",
             repo: "ManxMonitor",
             description: "System performance monitor.",
@@ -247,7 +256,7 @@ mod tests {
     #[test]
     fn catalog_is_populated() {
         let c = catalog();
-        assert_eq!(c.len(), 18);
+        assert_eq!(c.len(), 19);
         // No empty fields.
         for p in &c {
             assert!(!p.name.is_empty());

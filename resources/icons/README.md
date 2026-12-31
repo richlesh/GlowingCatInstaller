@@ -25,3 +25,5 @@ Expected filenames (these are already present):
 - Joshua.png
 - ASDQChart.png
 - PumaPDF.png
+- ManxMonitor.png
+- OcelotEdit.png
